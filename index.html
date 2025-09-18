@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>DJS Fitness— Fitness Website</title>
+<style>
+    :root{
+    --accent:#6fb7ff;
+    --muted:#666;
+    --card:#f7f9fc;
+    --glass: rgba(255,255,255,0.6);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  *{box-sizing:border-box}
+body {
+  margin: 0;
+  background: url('ground.jpg') no-repeat center center fixed;
+  background-size: cover;
+  color: #111;
+  line-height: 1.4;
+}
+  header{background:linear-gradient(90deg,var(--accent),#6fb8ff);color:white;padding:18px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  header h1{margin:0;font-size:20px}
+  nav a{color:white;text-decoration:none;margin-left:12px;font-weight:600}
+  main{padding:16px;max-width:1100px;margin:18px auto}
+  .grid{display:grid;gap:16px}
+  .two{grid-template-columns:1fr 380px}
+  .three{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--card);padding:12px;border-radius:12px;box-shadow:0 4px 14px rgba(10,20,40,0.04)}
+  h2{margin-top:0}
+  label{display:block;margin:8px 0 6px;color:var(--muted);font-size:13px}
+  input[type="text"],input[type="number"],input[type="email"],select{width:100%;padding:8px;border-radius:8px;border:1px solid #ddd}
+  button{background:var(--accent);color:white;border:0;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+  .muted{color:var(--muted);font-size:13px}
+  .row{display:flex;gap:8px;align-items:center}
+  ul{padding-left:18px;margin:8px 0}
+  .big{font-size:18px;font-weight:700}
+  .progress{height:12px;background:#e6eefc;border-radius:8px;overflow:hidden}
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#3da3ff);width:0%}
+  .workout-item{display:flex;gap:10px;align-items:center}
+  .workout-item img{width:86px;height:60px;object-fit:cover;border-radius:8px}
+  .water-cups{display:flex;gap:8px;flex-wrap:wrap}
+  .cup{width:44px;height:44px;border-radius:8px;border:1px solid #cfe6ff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .cup.active{background:var(--accent);color:white;border-color:var(--accent)}
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .product{padding:8px;border-radius:10px;background:white}
+  .product img{width:100%;height:120px;object-fit:cover;border-radius:8px}
+  footer{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+  @media(max-width:900px){.two{grid-template-columns:1fr} .three{grid-template-columns:1fr} header{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>DJS Fitness</h1>
+    <div style="font-size:13px" class="muted">Track calories • steps • water • workouts • shop</div>
+  </div>
+  <nav>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#workouts">Workouts</a>
+    <a href="#shop">Shop</a>
+    <a href="#calculator">BMI</a>
+  </nav>
+</header>
+
+<main>
+  <section id="dashboard" class="grid two">
+    <div class="card">
+      <h2>Daily Overview</h2>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <div style="flex:1">
+          <div class="muted">Calories target</div>
+          <div class="row" style="margin-top:6px;">
+            <input id="calTarget" type="number" min="0" />
+            <button onclick="saveTarget()">Save</button>
+          </div>
+          <div style="margin-top:12px" class="muted">Add meal / burn</div>
+          <div class="row" style="margin-top:6px;">
+          <input id="entryName" placeholder="Meal / Activity" type="text"/>
+          <input id="entryCal" placeholder="kcal" type="number"/>
+          <select id="entryType" title="type">
+           <option value="in">+ Calories</option>
+           <option value="out">- Burn</option>
+          </select>
+          <button onclick="addCalEntry()">Add</button>
+           <button onclick="clearCalEntries()" style="background:#d9534f">Clear</button>
+           </div>
+<div style="margin-top:12px" id="calList"></div>
+
+          <div style="margin-top:12px">
+            <div class="muted">Progress</div>
+            <div class="row" style="margin-top:8px">
+              <div style="flex:1">
+                <div class="progress"><i id="calProgress"></i></div>
+                <div style="display:flex;justify-content:space-between;margin-top:6px">
+                  <div class="muted">Consumed: <span id="calConsumed">0</span> kcal</div>
+                  <div class="muted">Target: <span id="calTargetLabel">2000</span> kcal</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside style="width:340px">
+          <div class="card" style="margin-bottom:12px">
+            <h3>Pedometer</h3>
+            <div class="muted">Steps today</div>
+            <div class="big" id="stepsCount">0</div>
+            <div class="row" style="margin-top:8px">
+              <input id="manualSteps" type="number" placeholder="Add steps manually"/>
+              <button onclick="addSteps()">Add</button>
+            </div>
+            <div style="margin-top:8px" class="muted">Device motion step detection (experimental)</div>
+            <div style="margin-top:6px">
+              <button onclick="startMotion()">Start Motion</button>
+              <button onclick="stopMotion()" style="background:#888">Stop</button>
+            </div>
+            <div id="motionStatus" class="muted" style="margin-top:6px">Status: idle</div>
+          </div>
+
+          <div class="card">
+            <h3>Water Tracker</h3>
+            <div class="muted">Tap cups to mark</div>
+            <div class="water-cups" id="cupsWrap" style="margin-top:8px"></div>
+            <div style="margin-top:8px" class="muted">Total: <span id="waterTotal">0</span> / <span id="waterGoalLabel">8</span> cups</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Shop & Subscriptions</h2>
+      <p class="muted">Buy supplements and gear. Checkout here is simulated — integrate a payment provider for real payments.</p>
+
+      <div class="shop-grid" id="products"></div>
+
+      <h3 style="margin-top:12px">Cart</h3>
+      <div id="cartList" style="margin-bottom:8px"></div>
+      <div class="row">
+        <div style="flex:1" class="muted">Total: ₹<span id="cartTotal">0</span></div>
+        <button onclick="checkout()">Checkout</button>
+      </div>
+
+      <hr style="margin:12px 0"/>
+      <h3>Subscribe (news & premium)</h3>
+      <div class="row" style="gap:12px">
+        <input id="emailSub" type="email" placeholder="you@example.com" />
+        <button onclick="subscribe()">Subscribe</button>
+      </div>
+      <div id="subMessage" class="muted" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <section id="workouts" class="card" style="margin-top:18px">
+    <h2>Workouts — By Body Part</h2>
+    <p class="muted">Click to open details and follow the routine</p>
+    <div class="grid three" style="margin-top:12px">
+      <div class="card workout-item" onclick="openWorkout('full')">
+        <img src="u.jpg" alt="workout"/>
+        <div>
+          <div style="font-weight:700">Full Body</div>
+          <div class="muted">Squats, Push-ups, Planks, Burpees</div>
+        </div>
+      </div>
+
+      <div class="card workout-item" onclick="openWorkout('upper')">
+        <img src="up.jpeg" alt="upper"/>
+        <div>
+          <div style="font-weight:700">Upper Body</div>
+          <div class="muted">Push-ups, Rows, Shoulder press</div>
+        </div>
+      </div>
+
+      <div class="card workout-item" onclick="openWorkout('lower')">
+        <img src="low.jpeg" alt="lower"/>
+        <div>
+          <div style="font-weight:700">Lower Body</div>
+          <div class="muted">Squats, Lunges, Glute bridge</div>
+        </div>
+      </div>
+
+      <div class="card workout-item" onclick="openWorkout('core')">
+        <img src="c.jpeg" alt="core"/>
+        <div>
+          <div style="font-weight:700">Core</div>
+          <div class="muted">Planks, Leg raises, Russian twists</div>
+        </div>
+      </div>
+
+      <div class="card workout-item" onclick="openWorkout('arms')">
+        <img src="hand.jpeg" alt="arms"/>
+        <div>
+          <div style="font-weight:700">Arms</div>
+          <div class="muted">Curls, Tricep dips, Push-ups</div>
+        </div>
+      </div>
+
+      <div class="card workout-item" onclick="openWorkout('cardio')">
+        <img src="car.jpeg" alt="cardio"/>
+        <div>
+          <div style="font-weight:700">Cardio</div>
+          <div class="muted">Jumping jacks, High knees, Running</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="workoutDetails" style="margin-top:14px"></div>
+  </section>
+
+  <section id="calculator" class="card" style="margin-top:18px">
+      <section id="diet" class="card" style="margin-top:18px">
+    <h2>Diet Recipes</h2>
+    <p class="muted">Healthy meal ideas for breakfast, lunch, dinner & snacks</p>
+
+    <div class="grid three" style="margin-top:12px">
+      <div class="card">
+        <img src="oat meal.jpeg" 
+             alt="Oatmeal Bowl" style="width:100%;height:150px;object-fit:cover;border-radius:8px"/>
+        <h3>Breakfast: Oatmeal Bowl</h3>
+        <p class="muted">Oats topped with banana, berries, and honey.</p>
+      </div>
+
+      <div class="card">
+        <img src="sad.jpg" 
+             alt="Quinoa Salad" style="width:100%;height:150px;object-fit:cover;border-radius:8px"/>
+        <h3>Lunch: Quinoa Salad</h3>
+        <p class="muted">Quinoa, grilled chicken, fresh veggies, olive oil dressing.</p>
+      </div>
+
+      <div class="card">
+        <img src="grilled.jpeg" 
+             alt="Grilled Chicken" style="width:100%;height:150px;object-fit:cover;border-radius:8px"/>
+        <h3>Dinner: Grilled Chicken & Veggies</h3>
+        <p class="muted">Chicken breast with broccoli, carrots, and garlic butter.</p>
+      </div>
+
+      <div class="card">
+        <img src="fruit.jpeg" 
+             alt="Fruit Salad" style="width:100%;height:150px;object-fit:cover;border-radius:8px"/>
+        <h3>Snack: Fruit Salad</h3>
+        <p class="muted">Seasonal fruits with lemon juice and mint.</p>
+      </div>
+    </div>
+    <h2>BMI Calculator</h2>
+    <div class="row" style="gap:12px">
+      <div style="flex:1">
+        <label>Weight (kg)</label>
+        <input id="weight" type="number" step="0.1" />
+      </div>
+      <div style="flex:1">
+        <label>Height (cm)</label>
+        <input id="height" type="number" step="0.1" />
+      </div>
+      <div style="align-self:end">
+        <button onclick="calcBMI()">Calculate</button>
+      </div>
+    </div>
+    <div id="bmiResult" style="margin-top:12px" class="muted"></div>
+  </section>
+
+</main>
+
+<footer>
+  Built with ❤️ • Demo site — extend with backend (Firebase) to persist accounts & orders.
+</footer>
+
+<script>
+/* ---------- Utilities & Storage Keys ---------- */
+const STORAGE = {
+  CAL_TARGET: 'fit_cal_target',
+  CAL_ENTRIES: 'fit_cal_entries',
+  STEPS: 'fit_steps',
+  WATER: 'fit_water',
+  CART: 'fit_cart',
+  SUB: 'fit_sub',
+};
+
+function $(id){return document.getElementById(id)}
+
+/* ---------- Calories Tracker ---------- */
+let calTarget = parseInt(localStorage.getItem(STORAGE.CAL_TARGET) || '2000', 10);
+$('calTarget').value = calTarget;
+$('calTargetLabel').innerText = calTarget;
+renderCalList();
+
+function saveTarget(){
+  const v = parseInt($('calTarget').value || 0,10);
+  if(isNaN(v) || v<=0){ alert('Enter a valid target'); return; }
+  calTarget = v;
+  localStorage.setItem(STORAGE.CAL_TARGET, String(v));
+  $('calTargetLabel').innerText = v;
+  updateCalProgress();
+}
+
+function getCalEntries(){
+  return JSON.parse(localStorage.getItem(STORAGE.CAL_ENTRIES) || '[]');
+}
+
+function addCalEntry(){
+  const name = $('entryName').value.trim() || 'Entry';
+  const cal = parseInt($('entryCal').value || 0,10);
+  const type = $('entryType').value;
+  if(isNaN(cal) || cal<=0){ alert('Enter calories'); return; }
+  const entries = getCalEntries();
+  entries.unshift({id: Date.now(), name, cal, type, date: new Date().toISOString()});
+  localStorage.setItem(STORAGE.CAL_ENTRIES, JSON.stringify(entries));
+  $('entryName').value=''; $('entryCal').value='';
+  renderCalList();
+}
+
+function renderCalList(){
+  const list = getCalEntries();
+  const container = $('calList');
+  container.innerHTML = '';
+  if(list.length===0){ container.innerHTML='<div class="muted">No entries yet</div>'; }
+  else {
+    const ul = document.createElement('div');
+    list.slice(0,10).forEach(e=>{
+      const sign = e.type==='in' ? '+' : '-';
+      const div = document.createElement('div');
+      div.style.display='flex'; div.style.justifyContent='space-between'; div.style.margin='6px 0';
+      div.innerHTML = `<div><strong>${e.name}</strong><div class="muted" style="font-size:12px">${new Date(e.date).toLocaleString()}</div></div><div style="text-align:right">${sign}${e.cal} kcal</div>`;
+      ul.appendChild(div);
+    });
+    container.appendChild(ul);
+  }
+  updateCalProgress();
+}
+
+function updateCalProgress(){
+  const entries = getCalEntries();
+  let consumed = 0;
+  entries.forEach(e => {
+    if(e.type==='in') consumed += Number(e.cal);
+    else consumed -= Number(e.cal);
+  });
+  // consumed cannot go negative
+  consumed = Math.max(0, consumed);
+  $('calConsumed').innerText = consumed;
+  $('calTargetLabel').innerText = calTarget;
+  const pct = Math.min(100, Math.round((consumed / calTarget) * 100));
+  $('calProgress').style.width = pct + '%';
+}
+
+/* ---------- Steps / Pedometer ---------- */
+let steps = parseInt(localStorage.getItem(STORAGE.STEPS) || '0',10);
+$('stepsCount').innerText = steps;
+
+function addSteps(){
+  const n = parseInt($('manualSteps').value || 0,10);
+  if(isNaN(n) || n<=0){ alert('Enter steps'); return; }
+  steps += n;
+  localStorage.setItem(STORAGE.STEPS, String(steps));
+  $('manualSteps').value='';
+  $('stepsCount').innerText = steps;
+}
+
+/* Experimental DeviceMotion-based step detection (very naive) */
+let motionWatcher = null;
+let lastAccel = null;
+let stepDetected = false;
+let motionActive = false;
+let accelBuffer = [];
+
+function startMotion(){
+  if(motionActive) return;
+  motionActive = true;
+  $('motionStatus').innerText = 'Status: starting...';
+  // Check for Generic Sensor API support - many browsers don't support steps sensor
+  if(window.DeviceMotionEvent){
+    // On iOS 13+, permission is required
+    const start = ()=> {
+      motionWatcher = (e) => {
+        const a = e.accelerationIncludingGravity;
+        if(!a) return;
+        const mag = Math.sqrt((a.x||0)**2 + (a.y||0)**2 + (a.z||0)**2);
+        accelBuffer.push(mag);
+        if(accelBuffer.length>10) accelBuffer.shift();
+        // simple peak detection
+        const avg = accelBuffer.reduce((s,v)=>s+v,0)/accelBuffer.length;
+        if(mag - avg > 1.2){ // threshold — tuned roughly
+          if(!stepDetected){
+            stepDetected = true;
+            steps += 1;
+            localStorage.setItem(STORAGE.STEPS, String(steps));
+            $('stepsCount').innerText = steps;
+            setTimeout(()=>stepDetected=false, 400);
+          }
+        }
+      };
+      window.addEventListener('devicemotion', motionWatcher);
+      $('motionStatus').innerText = 'Status: running (listening to motion)';
+    };
+
+    // iOS permission flow
+    if(typeof DeviceMotionEvent.requestPermission === 'function'){
+      DeviceMotionEvent.requestPermission().then(res=>{
+        if(res==='granted'){ start(); } else { $('motionStatus').innerText = 'Status: permission denied'; motionActive=false; }
+      }).catch(err=>{ $('motionStatus').innerText='Status: not available'; motionActive=false; });
+    } else {
+      start();
+    }
+  } else {
+    $('motionStatus').innerText = 'Status: DeviceMotion not supported';
+    motionActive=false;
+  }
+}
+
+function stopMotion(){
+  if(motionWatcher) window.removeEventListener('devicemotion', motionWatcher);
+  motionWatcher = null; motionActive=false; $('motionStatus').innerText='Status: stopped';
+}
+
+/* ---------- Water Tracker ---------- */
+let waterGoal = 8;
+$('waterGoalLabel').innerText = waterGoal;
+let waterState = JSON.parse(localStorage.getItem(STORAGE.WATER) || '[]');
+function renderCups(){
+  const wrap = $('cupsWrap');
+  wrap.innerHTML = '';
+  for(let i=0;i<waterGoal;i++){
+    const div = document.createElement('div');
+    div.className = 'cup' + (waterState[i] ? ' active' : '');
+    div.innerText = '💧';
+    div.onclick = ()=> {
+      waterState[i] = !waterState[i];
+      localStorage.setItem(STORAGE.WATER, JSON.stringify(waterState));
+      renderCups();
+    };
+    wrap.appendChild(div);
+  }
+  $('waterTotal').innerText = waterState.filter(Boolean).length;
+}
+if(waterState.length < waterGoal) waterState = new Array(waterGoal).fill(false);
+renderCups();
+
+/* ---------- Workouts (with individual step images) ---------- */
+const WORKOUTS = {
+  full: {
+    title:'Full Body Routine',
+    steps:[
+      { text:'Warm-up 5 min (jumping jacks/light jog)', img:'jumpjack.jpeg' },
+      { text:'3×12 Squats', img:'squat.jpeg' },
+      { text:'3×10 Push-ups', img:'pushup.jpeg' },
+      { text:'3×30s Plank', img:'plank.jpeg' },
+      { text:'2×12 Lunges each leg', img:'linges.jpeg' },
+      { text:'Cool-down stretches 5 min', img:'strech.jpeg' }
+    ],
+    img:'fullbody.jpeg'
+  },
+  upper: {
+    title:'Upper Body',
+    steps:[
+      { text:'3×12 Push-ups', img:'pushup.jpeg' },
+      { text:'3×10 Bent-over rows (use bottle or band)', img:'bent.jpeg' },
+      { text:'3×10 Shoulder taps', img:'tap.jpeg' },
+      { text:'2×12 Tricep dips', img:'dips.jpeg' }
+    ],
+    img:'upperbody.jpeg'
+  },
+  lower: {
+    title:'Lower Body',
+    steps:[
+      { text:'3×15 Squats', img:'squat.jpeg' },
+      { text:'3×12 Lunges', img:'linges.jpeg' },
+      { text:'3×15 Glute bridges', img:'glute.jpeg' },
+      { text:'2×30s Wall sit', img:'sit.jpeg' }
+    ],
+    img:'lowerbody.jpeg'
+  },
+  core: {
+    title:'Core',
+    steps:[
+      { text:'3×30s Plank', img:'plank.jpeg' },
+      { text:'3×12 Leg raises', img:'leg.jpeg' },
+      { text:'3×20 Russian twists', img:'russian.jpeg' },
+      { text:'2×30s Bicycle crunches', img:'bicycle.jpeg' }
+    ],
+    img:'core.jpeg'
+  },
+  arms: {
+    title:'Arms',
+    steps:[
+      { text:'3×12 Bicep curls (bottles)', img:'curl.jpeg' },
+      { text:'3×12 Tricep dips', img:'dips.jpeg' },
+      { text:'3×10 Diamond push-ups', img:'diamond.jpeg' }
+    ],
+    img:'arms.jpeg'
+  },
+  cardio: {
+    title:'Cardio',
+    steps:[
+      { text:'5 min warm-up jog', img:'jog.jpeg' },
+      { text:'3×1min High knees', img:'high.jpeg' },
+      { text:'3×30s Burpees', img:'burpees.jpeg' },
+      { text:'5 min cool-down', img:'cool.jpeg' }
+    ],
+    img:'cardio.jpeg'
+  }
+};
+
+function openWorkout(key){
+  const w = WORKOUTS[key];
+  if(!w) return;
+  const parent = $('workoutDetails');
+  parent.innerHTML = `<div class="card">
+    <div style="display:flex;gap:12px;align-items:center">
+      <img src="${w.img}" style="width:280px;height:160px;object-fit:cover;border-radius:8px"/>
+      <div>
+        <h3 style="margin:0">${w.title}</h3>
+        <div class="muted" style="margin-top:6px">${w.steps.length} steps</div>
+      </div>
+    </div>
+    <ol style="margin-top:12px">
+      ${w.steps.map(s=>`
+        <li style="margin:8px 0">
+          <div style="display:flex;gap:10px;align-items:center">
+            <img src="${s.img}" style="width:80px;height:60px;object-fit:cover;border-radius:6px"/>
+            <span>${s.text}</span>
+          </div>
+        </li>
+      `).join('')}
+    </ol>
+  </div>`;
+  parent.scrollIntoView({behavior:'smooth'});
+}
+/* ---------- Shop & Cart ---------- */
+const PRODUCTS = [
+  {id:'whey_1',title:'Whey Protein 2kg',price:2499,img:'coco.jpg',desc:'Premium whey protein (chocolate).'},
+  {id:'mat_1',title:'Yoga Mat',price:799,img:'yogamat.jpeg',desc:'Non-slip exercise mat.'},
+  {id:'db_1',title:'Adjustable Dumbbells',price:3999,img:'dumbells.jpeg',desc:'Pair of adjustable dumbbells.'},
+  {id:'shaker_1',title:'Shaker Bottle',price:249,img:'bot.jpg',desc:'Mix shakes easily.'},
+];
+
+let cart = JSON.parse(localStorage.getItem(STORAGE.CART) || '[]');
+function renderProducts(){
+  const wrap = $('products');
+  wrap.innerHTML = '';
+  PRODUCTS.forEach(p=>{
+    const d = document.createElement('div'); d.className='product';
+    d.innerHTML = `
+      <img src="${p.img}" alt="${p.title}"/>
+      <div style="margin-top:8px"><strong>${p.title}</strong></div>
+      <div class="muted" style="font-size:13px">${p.desc}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+        <div>₹${p.price}</div>
+        <button onclick='addToCart("${p.id}")'>Add</button>
+      </div>
+    `;
+    wrap.appendChild(d);
+  });
+}
+function addToCart(id){ 
+  const p = PRODUCTS.find(x=>x.id===id);
+  if(!p) return;
+  const existing = cart.find(i=>i.id===id);
+  if(existing) existing.qty++;
+  else cart.push({id:id,qty:1,price:p.price,title:p.title});
+  localStorage.setItem(STORAGE.CART, JSON.stringify(cart));
+  renderCart();
+}
+function renderCart(){
+  const list = $('cartList');
+  if(cart.length===0){ list.innerHTML='<div class="muted">Cart empty</div>'; $('cartTotal').innerText='0'; return; }
+  list.innerHTML = cart.map(item=>`<div style="display:flex;justify-content:space-between;margin:6px 0">
+    <div>${item.title} x ${item.qty}</div>
+    <div>₹${item.price * item.qty} <button onclick='removeFromCart("${item.id}")' style="margin-left:8px;background:#eee;color:#000;border-radius:6px;padding:4px 6px">remove</button></div>
+  </div>`).join('');
+  $('cartTotal').innerText = cart.reduce((s,i)=>s + i.price*i.qty,0);
+}
+function removeFromCart(id){
+  cart = cart.filter(i=>i.id!==id);
+  localStorage.setItem(STORAGE.CART, JSON.stringify(cart));
+  renderCart();
+}
+function checkout(){
+  if(cart.length===0){ alert('Cart empty'); return; }
+  // Simulated checkout
+  alert('Checkout simulated — thank you! Your cart has been cleared.');
+  cart = [];
+  localStorage.setItem(STORAGE.CART, JSON.stringify(cart));
+  renderCart();
+}
+renderProducts();
+renderCart();
+
+/* ---------- Subscription ---------- */
+function subscribe(){
+  const email = $('emailSub').value.trim();
+  if(!email || !email.includes('@')){ alert('Enter a valid email'); return; }
+  localStorage.setItem(STORAGE.SUB, JSON.stringify({email, date: new Date().toISOString()}));
+  $('subMessage').innerText = 'Subscribed with ' + email + ' — we will email news and offers.';
+  $('emailSub').value='';
+}
+
+/* ---------- BMI ---------- */
+function calcBMI(){
+  const w = parseFloat($('weight').value);
+  const hcm = parseFloat($('height').value);
+  if(!w || !hcm){ alert('Enter weight and height'); return; }
+  const h = hcm/100;
+  // BMI = weight / (height^2)
+  const bmi = w / (h*h);
+  const rounded = Math.round(bmi * 10) / 10;
+  let cat = 'Unknown';
+  if(rounded < 18.5) cat = 'Underweight';
+  else if(rounded < 25) cat = 'Normal';
+  else if(rounded < 30) cat = 'Overweight';
+  else cat = 'Obese';
+  $('bmiResult').innerText = `BMI: ${rounded} — ${cat}`;
+}
+
+/* ---------- Init display ---------- */
+updateCalProgress();
+$('stepsCount').innerText = steps;
+renderCart();
+
+/* ---------- Helpful: reset daily function (not automatic) ---------- */
+function resetDaily(){
+  if(confirm('Reset today data (calories, steps, water)?')){
+    localStorage.removeItem(STORAGE.CAL_ENTRIES);
+    localStorage.removeItem(STORAGE.STEPS);
+    localStorage.removeItem(STORAGE.WATER);
+    // re-init
+    steps = 0;
+    waterState = new Array(waterGoal).fill(false);
+    renderCalList();
+    $('stepsCount').innerText = steps;
+    renderCups();
+  }
+}
+
+/* ---------- Keyboard / UX niceties ---------- */
+document.addEventListener('keydown', (e)=>{ if(e.key==='/' && e.target.tagName==='BODY'){ $('entryName').focus(); e.preventDefault(); } });
+</script>
+</body>
+</html> 
